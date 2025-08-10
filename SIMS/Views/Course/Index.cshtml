@@ -1,0 +1,143 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model List<SIMS.BDContext.Entity.Course>
+
+@{
+    ViewData["Title"] = "Course List";
+    Layout = "~/Views/Shared/Layout_Admin/_layoutAdmin.cshtml";
+}
+<h2>Course List</h2>
+
+<!-- Button open modal -->
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createCourseModal">
+    Create New Course
+</button>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Course Name</th>
+            <th>Description</th>
+            <th>Major</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.NameCourse</td>
+                <td>@item.DescriptionCourse</td>
+                <td>@item.Type?.TypeName</td>
+                <td>
+                    <a class="btn btn-sm btn-info"
+                       data-bs-toggle="modal"
+                       data-bs-target="#detailsCourseModal"
+                       onclick="showCourseDetails('@item.CourseID','@item.NameCourse',  '@item.DescriptionCourse' ,  '@item.Type?.TypeID'  )">
+                        Details
+                    </a>
+                    <form asp-action="Delete" method="post" style="display:inline;">
+                        <input type="hidden" name="CourseID" value="@item.CourseID" />
+                        <button type="submit" class="btn btn-sm btn-danger"
+                                onclick="return confirm('Do you want to delete this Course?');">
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div class="modal fade" id="detailsCourseModal" tabindex="-1" aria-labelledby="detailCourseLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" id="CourseID" name="CourseID" />
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createCourseModalLabel">Detail Course</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="NameCourse" class="form-label">Course Name</label>
+                        <input type="text" class="form-control" id="NameCourse" name="NameCourse" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="DescriptionCourse" class="form-label">Description</label>
+                        <textarea class="form-control" id="DescriptionCourse" name="DescriptionCourse" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="TypeID" class="form-label">Major</label>
+                        <select class="form-select" id="TypeID" name="TypeID" required>
+                            <option value="">-- Choose Major --</option>
+                            @foreach (var type in ViewBag.Types)
+                            {
+                                <option value="@type.TypeID">@type.TypeName</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Edit</button>
+                 
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal create class -->
+<div class="modal fade" id="createCourseModal" tabindex="-1" aria-labelledby="createCourseModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Create" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createCourseModalLabel">Create new Course</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="NameCourse" class="form-label">Course Name</label>
+                        <input type="text" class="form-control" id="NameCourse" name="NameCourse" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="DescriptionCourse" class="form-label">Description</label>
+                        <textarea class="form-control" id="DescriptionCourse" name="DescriptionCourse" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="TypeID" class="form-label">Major</label>
+                        <select class="form-select" id="TypeID" name="TypeID" required>
+                            <option value="">-- Choose Major --</option>
+                            @foreach (var type in ViewBag.Types)
+                            {
+                                <option value="@type.TypeID">@type.TypeName</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Submit</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+   
+    // Hiển thị dữ liệu sinh viên vào modal
+    function showCourseDetails(id,name, description, typeId) {
+        
+         $('#CourseID').val(id);
+        $('#NameCourse').val(name);
+        $('#DescriptionCourse').val(description);
+        $('#TypeID').val(typeId);
+        loadClassesByType(typeId, classId);
+    }
+     
+</script>

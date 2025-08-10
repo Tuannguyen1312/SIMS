@@ -1,0 +1,39 @@
+﻿
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+    Layout = "~/Views/Shared/Layout_Student/_layoutStudent.cshtml";
+}
+@model List<SIMS.BDContext.Entity.TeachingAssignment>
+
+<h2>Teaching Assignments</h2>
+
+
+
+@if (Model == null || !Model.Any())
+{
+    <p>You have not been added to any courses yet.</p>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead>
+            <td>Class</td>
+            <td>Course</td>
+            <td>Teacher</td>
+            <td>Semester</td>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Class?.ClassName</td>
+                    <td>@item.Course?.NameCourse</td>
+                    <td>@item.Teacher?.Name</td>
+                    <td>@item.Semester?.Name</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

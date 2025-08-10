@@ -1,0 +1,288 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@model List<SIMS.BDContext.Entity.TeachingAssignment>
+ 
+
+@{
+    ViewData["Title"] = "TeachingAssignment List";
+    Layout = "~/Views/Shared/Layout_Admin/_layoutAdmin.cshtml";
+}
+<h2>Assignment List</h2>
+
+<button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createAssignmentModal">
+    Create New Assignment
+</button>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Semester</th>
+            <th>Class</th>
+            <th>Teacher</th>
+            <th>Course</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model != null)
+{
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Semester?.Name</td>
+                <td>@item.Class?.ClassName</td>
+                <td>@item.Teacher?.Name</td>
+                <td>@item.Course?.NameCourse</td>
+
+                <td>
+                    <a class="btn btn-sm btn-info"
+                       data-bs-toggle="modal"
+                       data-bs-target="#detailsTeacherModal"
+                       onclick="showAssignmentDetails('@item.Semester?.SemesterID','@item.Class?.ClassID', '@item.Teacher?.TeacherID' , '@item.Course?.CourseID' )">
+
+                        Details
+                    </a>
+
+                    <form asp-action="Delete" method="post" style="display:inline;">
+                        <input type="hidden" name="AssignmentID" value="@item.AssignmentID" />
+                        <button type="submit" class="btn btn-sm btn-danger"
+                                onclick="return confirm('Do you want to delete this assignment?');">
+                            Delete
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        }
+        }
+        else
+        {
+            <tr><td colspan="5">No teaching assignments available.</td></tr>
+		}
+    </tbody>
+</table>
+
+
+<!-- Modal create Teaching -->
+<div class="modal fade" id="createAssignmentModal" tabindex="-1" aria-labelledby="createAssignmentModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Create" method="post">
+                <input type="hidden" id="AssignmentID" name="AssignmentID" />
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createAssignmentModalLabel">Create new TeachingAssignment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="SemesterID" class="form-label">Semester</label>
+                        <select class="form-select" id="SemesterID" name="SemesterID" required >
+                            <option value="">-- Semester --</option>
+                            @if (ViewBag.Semester != null)
+                            {
+                                foreach (var type in ViewBag.Semester)
+                                {
+                                    <option value="@type.SemesterID">@type.Name</option>
+                                }
+                            }
+                            else
+                            {
+                                <option disabled>No semesters available</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="ClassID" class="form-label">Class</label>
+                        <select class="form-select" id="ClassID" name="ClassID" required disabled>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="TeacherID" class="form-label">Teacher</label>
+                        <select class="form-select" id="TeacherID" name="TeacherID" required disabled>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="CourseID" class="form-label">Course</label>
+                        <select class="form-select" id="CourseID" name="CourseID" required disabled>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@if (ViewBag.Message != null)
+{
+    <div style="color: green; font-weight: bold;">
+        @ViewBag.Message
+    </div>
+}
+
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+        $('#createAssignmentModal form').on('submit', function (e) {
+            // e.preventDefault(); chặn submit
+
+            const semesterID = $('#SemesterID').val();
+            const classID = $('#ClassID').val();
+            const teacherID = $('#TeacherID').val();
+            const courseID = $('#CourseID').val();
+
+            console.log("Dữ liệu form submit:");
+            console.log({semesterID, classID, teacherID, courseID });
+
+            alert(
+                `SemesterID: ${semesterID}\nClassID: ${classID}\nTeacherID: ${teacherID}\nCourseID: ${courseID}`
+            );
+
+            //Nếu muốn submit thực sự, gọi dòng dưới
+            //this.submit();
+        });
+    });
+
+
+    // Hiển thị dữ liệu sinh viên vào modal
+    // function showAssignmentDetails(id ,semesterId,classId,teacherId,courseId) {
+         
+    //      $('#AssignmentID').val(id);
+    //     $('#SemesterID').val(semesterId);
+    //     $('#ClassID').val(classId);
+    //     $('#TeacherID').val(teacherId);
+    //     $('#CourseID').val(courseId);
+       
+    //     loadClassesByType(semesterId, classId,teacherId,courseId);
+    // }
+        $(document).ready(function () {
+
+        $('#SemesterID').change(function () {
+            const semesterId = $(this).val();
+
+            const $classSelect = $('#ClassID');
+            const $teacherSelect = $('#TeacherID');
+            const $courseSelect = $('#CourseID');
+
+            // Reset dropdowns
+            $classSelect.empty().append('<option value="">-- Class --</option>').prop('disabled', true);
+            $teacherSelect.empty().append('<option value="">-- Teacher --</option>').prop('disabled', true);
+            $courseSelect.empty().append('<option value="">-- Course --</option>').prop('disabled', true);
+
+            if (semesterId) {
+                $.get('/Semester/GetTypeBySemester', { semesterId: semesterId }, function (typeData) {
+                    const typeId = typeData?.TypeID || typeData?.typeID;
+                    console.log("TypeID:", typeId);
+
+                    if (typeId) {
+
+                        // Load Classes
+                        $.get('/Class/GetClassesByType', { typeId: typeId }, function (classes) {
+                            console.log("Classes:", classes);
+                            if (Array.isArray(classes) && classes.length > 0) {
+                                $.each(classes, function (i, item) {
+                                    const classID = item.ClassID || item.classID || item.id;
+                                    const className = item.className || item.Name || "Unknown";
+                                    $classSelect.append(`<option value="${classID}">${className}</option>`);
+                                });
+                                $classSelect.prop('disabled', false);
+                            }
+                        }).fail(function () {
+                            console.error("Lỗi tải Class");
+                        });
+
+                        // Load Teachers
+                        $.get('/Teacher/GetTeacherByType', { typeId: typeId }, function (teachers) {
+                            console.log("Teachers:", teachers);
+                            if (Array.isArray(teachers) && teachers.length > 0) {
+                                $.each(teachers, function (i, item) {
+                                    const teacherID = item.TeacherID || item.teacherID || item.id;
+                                    const teacherName = item.name || "Unknown";
+                                    $teacherSelect.append(`<option value="${teacherID}">${teacherName}</option>`);
+                                });
+                                $teacherSelect.prop('disabled', false);
+                            }
+                        }).fail(function () {
+                            console.error("Lỗi tải Teacher");
+                        });
+
+                        // Load Courses
+                        $.get('/Course/GetCourseByType', { typeId: typeId }, function (courses) {
+                            console.log("Courses:", courses);
+                            if (Array.isArray(courses) && courses.length > 0) {
+                                $.each(courses, function (i, item) {
+                                    const courseID = item.CourseID || item.courseID || item.id;
+                                    const courseName = item.nameCourse || item.Name || "Unknown";
+                                    $courseSelect.append(`<option value="${courseID}">${courseName}</option>`);
+                                });
+                                $courseSelect.prop('disabled', false);
+                            }
+                        }).fail(function () {
+                            console.error("Lỗi tải Course");
+                        });
+                    }
+                }).fail(function () {
+                    console.error("Lỗi tải TypeBySemester");
+                });
+            }
+        });
+
+    });
+
+
+
+
+   
+</script>
+
+@* <div class="modal fade" id="detailsAssigmentModal" tabindex="-1" aria-labelledby="detailAssignmentLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" id="AssignmentID" name="AssignmentID" />
+                <div class="modal-header">
+                    <h5 class="modal-title" id="detailsStudentModal">Detail Teaching Assginment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="SemesterID" class="form-label">Semester</label>
+                        <select class="form-select" id="SemesterID" name="SemesterID" required disabled>
+                            <option value="">-- Semester --</option>
+                            @foreach (var type in ViewBag.Semester)
+                            {
+                                <option value="@type.SemesterID">@type.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="ClassID" class="form-label">Class</label>
+                        <select class="form-select" id="ClassID" name="ClassID" required disabled>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="TeacherID" class="form-label">Teacher</label>
+                        <select class="form-select" id="TeacherID" name="TeacherID" required disabled>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="CourseID" class="form-label">Course</label>
+                        <select class="form-select" id="CourseID" name="CourseID" required disabled>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Edit</button>
+
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+ *@
+
